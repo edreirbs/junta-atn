@@ -404,10 +404,11 @@
     if (!document.hidden) { cargarMuro(); cargarContador(); }
   });
 
-  function iniciarRealtime() {
+  async function iniciarRealtime() {
     var suscrito = false;
     var plazo = setTimeout(function () { if (!suscrito) iniciarSondeo(); }, 8000);
-    import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm").then(function (mod) {
+    try {
+      var mod = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
       var sb = mod.createClient(CFG.supabaseUrl, CFG.supabaseKey, {
         auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
       });
@@ -422,9 +423,9 @@
             suscrito = false; clearTimeout(plazo); iniciarSondeo();
           }
         });
-    }).catch(function () {
-      clearTimeout(plazo); iniciarSondeo();
-    });
+    } catch (e) {
+      clearTimeout(plazo); iniciarSondeo();   // la librería no cargó: consulta cada 5 s
+    }
   }
 
   /* ---------- El resumen de hoy ---------- */
